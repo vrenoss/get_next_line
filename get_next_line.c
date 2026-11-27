@@ -12,49 +12,101 @@
 
 #include "get_next_line.h"
 #include <unistd.h>
-#include <stdlib.h>
 
-int	get_next_line_size(char *str, int n, int bytes)
+static int	is_newline(char *str)
 {
 	int	i;
 
 	i = 0;
-	while(str[n + i] != '\n'&& n + i < bytes)
+	while (str[i])
+	{
+		if (str[i] == '\n')
+			return (1);
 		i++;
-	return (i);
+	}
+	return (0);
 }
 
-char	*copy_line(char	*str, char *next_line, int	n, int bytes)
+static void	extract_line(char *str, char *save)
 {
-	int	i;
+	size_t	i;
 
 	i = 0;
-	while (str[n] != '\n' && n < bytes)
-	{
-		next_line[i] = str[n];
+	while (str[i] && str[i] != '\n')
 		i++;
-		n++;
-	}
-	return (next_line);
+	if (str[i] == '\n')
+		i++;
+	ft_memcpy(save, str + i, ft_strlen(str + i) + 1);
+	str[i] = '\0';
 }
 
-
-char *get_next_line(int fd)
+static int	copy_line(char *save, t_line *line, size_t bytes, int fd)
 {
-	static int	n = 0;
-	static int	bytes;
-	static char *str;
-	char		*next_line;
+	int			r;
 
-	if (!n)
+	r = 1;
+	while (!is_newline(line->str) && r > 0)
 	{
-		str = read_fd(fd);
-		bytes = get_bytes(fd);
+		if (line->size <= bytes + BUFFER_SIZE)
+		{
+			line->str = ft_realloc(line->str, line->size, line->size * 2);
+			if (!line->str)
+				return (1);
+			line->size *= 2;
+		}
+		r = read(fd, line->str + bytes, BUFFER_SIZE);
+		if (r < 0)
+		{
+			free(line->str);
+			save[0] = '\0';
+			return (1);
+		}
+		bytes += r;
 	}
-	else
-		n++;
-	next_line = malloc((get_next_line_size(str, n, bytes) + 1) * sizeof(char));
-	if (!next_line)
+	return (0);
+}
+
+char	*get_next_line(int fd)
+{
+	static char	save[BUFFER_SIZE + 1] = "\0";
+	size_t		bytes;
+	t_line		line;
+
+	line.str = ft_calloc(BUFFER_SIZE + 1, sizeof(char));
+	line.size = BUFFER_SIZE + 1;
+	if (!line.str)
 		return (NULL);
-	return copy_line(str, next_line, n, bytes);
+	bytes = ft_strlen(save);
+	ft_memcpy(line.str, save, bytes);
+	if (copy_line(&save[0], &line, bytes, fd))
+		return (NULL);
+	if (!line.str[0])
+		return (free(line.str), NULL);
+	extract_line(line.str, save);
+	return (line.str);
 }
+/*
+#include <fcntl.h>
+#include <stdio.h>
+
+int	main(void)
+{
+	int		fd;
+	char	*line;
+	int		i;
+
+	fd = open("test.txt", O_RDONLY);
+	if (fd < 0)
+		return (1);
+
+	i = 1;
+	while ((line = get_next_line(fd)) != NULL)
+	{
+		printf("Ligne %d : %s", i, line);
+		free(line);
+		i++;
+	}
+	close(fd);
+	return (0);
+}
+*/

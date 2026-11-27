@@ -6,46 +6,66 @@
 /*   By: rpaganon <rpaganon@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 17:33:17 by rpaganon          #+#    #+#             */
-/*   Updated: 2026/11/19 18:12:09 by rpaganon         ###   ########lyon.fr   */
+/*   Updated: 2026/11/27 17:47:49 by rpaganon         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <unistd.h>
+#include "get_next_line.h"
 
-#include <unistd.h>
-#include <stdlib.h>
-
-char	*read_fd(int fd)
+size_t	ft_strlen(const char *s)
 {
-	char	*buffer;
-	int		bytes;
+	size_t	i;
 
-	buffer = malloc(1024);
-	if (!buffer)
-		return (NULL);
-	bytes = read(fd, buffer, 1023);
-	if (bytes == -1)
-	{
-		free(buffer);
-		write(2, "read error\n", 11);
-		return (NULL);
-	}
-	buffer[bytes] = '\0';
-	close(fd);
-	return (buffer);
+	i = 0;
+	while (s[i])
+		i++;
+	return (i);
 }
 
-int	get_bytes(int fd)
+char	*ft_calloc(size_t nmemb, size_t size)
 {
-	char	buffer[1024];
-	int		bytes;
+	char	*ptr;
+	size_t	i;
 
-	bytes = read(fd, buffer, 1023);
-	if (bytes == -1)
+	if (size != 0 && nmemb > (size_t)-1 / size)
+		return (NULL);
+	ptr = (char *)malloc(nmemb * size);
+	if (!ptr)
+		return (NULL);
+	i = 0;
+	while (i < nmemb * size)
+		ptr[i++] = '\0';
+	return (ptr);
+}
+
+char	*ft_realloc(char *str, int old_size, int new_size)
+{
+	char	*str_new;
+
+	str_new = ft_calloc(new_size, sizeof(char));
+	if (!str_new)
 	{
-		write(2, "read", 4);
-		return (0);
+		free(str);
+		return (NULL);
 	}
-	close(fd);
-	return (bytes);
+	ft_memcpy(str_new, str, old_size);
+	free(str);
+	return (str_new);
+}
+
+void	*ft_memcpy(void *dest, const void *src, int n)
+{
+	unsigned char	*s;
+	unsigned char	*d;
+	int				i;
+
+	i = 0;
+	s = (unsigned char *)src;
+	d = (unsigned char *)dest;
+	while (i < n)
+	{
+		d[i] = s[i];
+		i++;
+	}
+	return (dest);
 }
