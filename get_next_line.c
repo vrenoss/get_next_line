@@ -68,7 +68,7 @@ static int	copy_line(char *save, t_line *line, size_t bytes, int fd)
 
 char	*get_next_line(int fd)
 {
-	static char	save[BUFFER_SIZE + 1] = "\0";
+	static char	save[BUFFER_SIZE + 1] = "";
 	size_t		bytes;
 	t_line		line;
 
